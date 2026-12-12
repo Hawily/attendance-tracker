@@ -1,0 +1,126 @@
+<%- include('partials/head', { title: 'Employee Dashboard' }) %>
+<%- include('partials/header') %>
+
+<div class="container page">
+  <div class="page-header">
+    <h1><i class="fa-solid fa-tachometer-alt"></i> Employee Dashboard</h1>
+    <p class="subtitle">Welcome back, <strong><%= user.name %></strong>. Manage your shift below.</p>
+  </div>
+
+  <!-- Current shift status -->
+  <section class="card shift-status-card">
+    <h2><i class="fa-solid fa-clock"></i> Current Shift Status</h2>
+
+    <% if (activeShift) { %>
+      <div class="status-active">
+        <span class="badge badge-active"><i class="fa-solid fa-circle"></i> Shift in Progress</span>
+        <div class="shift-times">
+          <div class="time-item">
+            <span class="label">Clocked In</span>
+            <span class="value"><%= formatTimestamp(activeShift.clockIn) %></span>
+          </div>
+          <% if (activeShift.breakStart) { %>
+            <div class="time-item">
+              <span class="label">Break Started</span>
+              <span class="value"><%= formatTimestamp(activeShift.breakStart) %></span>
+            </div>
+          <% } %>
+          <% if (activeShift.clockOut) { %>
+            <div class="time-item">
+              <span class="label">Clocked Out</span>
+              <span class="value"><%= formatTimestamp(activeShift.clockOut) %></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <% if (!activeShift.breakStart) { %>
+          <form action="/break-start" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-warning"><i class="fa-solid fa-mug-hot"></i> Start Break</button>
+          </form>
+        <% } else if (!activeShift.breakEnd) { %>
+          <form action="/break-end" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-right-left"></i> End Break</button>
+          </form>
+        <% } %>
+        <% if (!activeShift.clockOut) { %>
+          <form action="/clock-out" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-right-from-bracket"></i> Clock Out</button>
+          </form>
+        <% } %>
+      </div>
+
+    <% } else { %>
+      <div class="status-inactive">
+        <span class="badge badge-inactive"><i class="fa-solid fa-circle-notch"></i> No Active Shift</span>
+        <p>You are not currently clocked in.</p>
+      </div>
+
+      <div class="action-buttons">
+        <form action="/clock-in" method="POST" style="display:inline;">
+          <button type="submit" class="btn btn-success btn-large"><i class="fa-solid fa-sign-in"></i> Clock In</button>
+        </form>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Totals summary -->
+  <section class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-value"><%= totalHours.toFixed(2) %></div>
+      <div class="summary-label">Total Hours Worked</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value"><%= totalBreakMinutes %></div>
+      <div class="summary-label">Total Break Minutes</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value"><%= shifts.length %></div>
+      <div class="summary-label">Shifts Recorded</div>
+    </div>
+  </section>
+
+  <!-- Recent shifts -->
+  <section class="card">
+    <h2><i class="fa-solid fa-history"></i> Recent Shifts</h2>
+
+    <% if (shifts.length === 0) { %>
+      <p class="empty">No shifts recorded yet. Clock in to get started.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Break (min)</th>
+              <th>Total Hours</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% shifts.forEach(function(s) { %>
+              <tr>
+                <td><%= formatDateLabel(s.date) %></td>
+                <td><%= s.clockIn ? formatTimestamp(s.clockIn) : '-' %></td>
+                <td><%= s.clockOut ? formatTimestamp(s.clockOut) : '-' %></td>
+                <td><%= s.breakDuration || 0 %></td>
+                <td><%= s.totalHours ? s.totalHours.toFixed(2) : '-' %></td>
+                <td>
+                  <span class="badge <%= s.status === 'completed' ? 'badge-completed' : 'badge-active' %>">
+                    <%= s.status.charAt(0).toUpperCase() + s.status.slice(1) %>
+                  </span>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <p class="view-all"><a href="/timesheet"><i class="fa-solid fa-calendar-days"></i> View Full Timesheet</a></p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
