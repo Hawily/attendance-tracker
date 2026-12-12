@@ -1,0 +1,75 @@
+<%- include('partials/head', { title: 'Timesheet' }) %>
+<%- include('partials/header') %>
+
+<div class="container page">
+  <div class="page-header">
+    <h1><i class="fa-solid fa-calendar-days"></i> Timesheet</h1>
+    <p class="subtitle">Your daily and weekly work history.</p>
+  </div>
+
+  <div class="timesheet-filter">
+    <form action="/timesheet" method="GET" class="filter-form">
+      <label for="period"><i class="fa-solid fa-filter"></i> Show</label>
+      <select name="period" id="period" onchange="this.form.submit()">
+        <option value="weekly" <%= period === 'weekly' ? 'selected' : '' %>>Last 7 Days</option>
+        <option value="all" <%= period === 'all' ? 'selected' : '' %>>All History</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-value"><%= totalHours.toFixed(2) %></div>
+      <div class="summary-label">Total Hours</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value"><%= shifts.length %></div>
+      <div class="summary-label">Shifts</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2><i class="fa-solid fa-table"></i> Shift History</h2>
+
+    <% if (shifts.length === 0) { %>
+      <p class="empty">No shifts found for the selected period.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Break Start</th>
+              <th>Break End</th>
+              <th>Break (min)</th>
+              <th>Total Hours</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% shifts.forEach(function(s) { %>
+              <tr>
+                <td><%= formatDateLabel(s.date) %></td>
+                <td><%= s.clockIn ? formatTimestamp(s.clockIn) : '-' %></td>
+                <td><%= s.clockOut ? formatTimestamp(s.clockOut) : '-' %></td>
+                <td><%= s.breakStart ? formatTimestamp(s.breakStart) : '-' %></td>
+                <td><%= s.breakEnd ? formatTimestamp(s.breakEnd) : '-' %></td>
+                <td><%= s.breakDuration || 0 %></td>
+                <td><%= s.totalHours ? s.totalHours.toFixed(2) : '-' %></td>
+                <td>
+                  <span class="badge <%= s.status === 'completed' ? 'badge-completed' : 'badge-active' %>">
+                    <%= s.status.charAt(0).toUpperCase() + s.status.slice(1) %>
+                  </span>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
