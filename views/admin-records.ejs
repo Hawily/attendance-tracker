@@ -1,0 +1,62 @@
+<%- include('partials/head', { title: 'Time Records' }) %>
+<%- include('partials/header') %>
+
+<div class="container page">
+  <div class="page-header">
+    <h1><i class="fa-solid fa-table"></i> Time Records</h1>
+    <p class="subtitle">View clock-in, clock-out, and break records for all employees.</p>
+  </div>
+
+  <section class="card">
+    <h2><i class="fa-solid fa-clock"></i> All Time Entries</h2>
+
+    <% if (shifts.length === 0) { %>
+      <p class="empty">No time records found.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Date</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Break Start</th>
+              <th>Break End</th>
+              <th>Break (min)</th>
+              <th>Total Hours</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% shifts.forEach(function(s) { %>
+              <tr>
+                <td>
+                  <strong><%= s.employeeName %></strong>
+                </td>
+                <td><%= formatDateLabel(s.date) %></td>
+                <td><%= s.clockIn ? formatTimestamp(s.clockIn) : '-' %></td>
+                <td><%= s.clockOut ? formatTimestamp(s.clockOut) : '-' %></td>
+                <td><%= s.breakStart ? formatTimestamp(s.breakStart) : '-' %></td>
+                <td><%= s.breakEnd ? formatTimestamp(s.breakEnd) : '-' %></td>
+                <td><%= s.breakDuration || 0 %></td>
+                <td><%= s.totalHours ? s.totalHours.toFixed(2) : '-' %></td>
+                <td>
+                  <span class="badge <%= s.status === 'completed' ? 'badge-completed' : 'badge-active' %>">
+                    <%= s.status.charAt(0).toUpperCase() + s.status.slice(1) %>
+                  </span>
+                </td>
+                <td>
+                  <a href="/admin/records/<%= s.id %>/edit" class="btn btn-small"><i class="fa-solid fa-pen"></i> Correct</a>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
