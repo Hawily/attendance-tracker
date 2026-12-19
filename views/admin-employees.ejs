@@ -1,0 +1,100 @@
+<%- include('partials/head', { title: 'Manage Employees' }) %>
+<%- include('partials/header') %>
+
+<div class="container page">
+  <div class="page-header">
+    <h1><i class="fa-solid fa-users"></i> Manage Employees</h1>
+    <p class="subtitle">Add and manage employee accounts.</p>
+  </div>
+
+  <!-- Add employee form -->
+  <section class="card">
+    <h2><i class="fa-solid fa-user-plus"></i> Add New Employee</h2>
+
+    <form action="/admin/employees" method="POST" class="add-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="username"><i class="fa-solid fa-user"></i> Username</label>
+          <input type="text" id="username" name="username" required placeholder="e.g. jdoe" />
+        </div>
+
+        <div class="form-group">
+          <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••" />
+        </div>
+
+        <div class="form-group">
+          <label for="name"><i class="fa-solid fa-id-card"></i> Full Name</label>
+          <input type="text" id="name" name="name" required placeholder="e.g. John Doe" />
+        </div>
+
+        <div class="form-group">
+          <label for="email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+          <input type="email" id="email" name="email" placeholder="e.g. john@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="role"><i class="fa-solid fa-shield-halved"></i> Role</label>
+          <select id="role" name="role">
+            <option value="employee">Employee</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+
+        <div class="form-group form-submit">
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Add Employee</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Employee list -->
+  <section class="card">
+    <h2><i class="fa-solid fa-table"></i> Employee Directory</h2>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><i class="fa-solid fa-triangle-exclamation"></i> <%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> <%= success %></div>
+    <% } %>
+
+    <% if (employees.length === 0) { %>
+      <p class="empty">No employees found.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Shifts Recorded</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% employees.forEach(function(emp) { %>
+              <tr>
+                <td><strong><%= emp.name %></strong></td>
+                <td><%= emp.username %></td>
+                <td><%= emp.email || '-' %></td>
+                <td>
+                  <span class="badge <%= emp.role === 'admin' ? 'badge-admin' : 'badge-employee' %>">
+                    <%= emp.role.charAt(0).toUpperCase() + emp.role.slice(1) %>
+                  </span>
+                </td>
+                <td>
+                  <% const empShifts = shifts.filter(function(s) { return s.employeeId === emp.id; }); %>
+                  <%= empShifts.length %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
