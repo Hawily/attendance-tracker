@@ -1,0 +1,90 @@
+<%- include('partials/head', { title: 'Admin Dashboard' }) %>
+<%- include('partials/header') %>
+
+<div class="container page">
+  <div class="page-header">
+    <h1><i class="fa-solid fa-chart-pie"></i> Administrator Dashboard</h1>
+    <p class="subtitle">Real-time attendance monitoring for all employees.</p>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-value"><%= employees.length %></div>
+      <div class="summary-label">Total Employees</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value">
+        <%= employees.filter(e => e.activeShift).length %>
+      </div>
+      <div class="summary-label">On the Clock</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value">
+        <%= employees.reduce((sum, e) => sum + e.totalHours, 0).toFixed(2) %>
+      </div>
+      <div class="summary-label">Total Hours Worked</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2><i class="fa-solid fa-users"></i> Employee Attendance Overview</h2>
+
+    <% if (employees.length === 0) { %>
+      <p class="empty">No employees found.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Current Status</th>
+              <th>Clock In</th>
+              <th>Total Hours</th>
+              <th>Shifts</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% employees.forEach(function(emp) { %>
+              <tr>
+                <td>
+                  <strong><%= emp.name %></strong>
+                  <% if (emp.email) { %><br><small><%= emp.email %></small><% } %>
+                </td>
+                <td><%= emp.username %></td>
+                <td>
+                  <span class="badge <%= emp.role === 'admin' ? 'badge-admin' : 'badge-employee' %>">
+                    <%= emp.role.charAt(0).toUpperCase() + emp.role.slice(1) %>
+                  </span>
+                </td>
+                <td>
+                  <% if (emp.activeShift) { %>
+                    <span class="badge badge-active"><i class="fa-solid fa-circle"></i> Active</span>
+                  <% } else { %>
+                    <span class="badge badge-inactive"><i class="fa-solid fa-circle-notch"></i> Off</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (emp.activeShift && emp.activeShift.clockIn) { %>
+                    <%= formatTimestamp(emp.activeShift.clockIn) %>
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+                <td><%= emp.totalHours.toFixed(2) %></td>
+                <td><%= emp.shiftCount %></td>
+                <td>
+                  <a href="/admin/records" class="btn btn-small"><i class="fa-solid fa-table"></i> Records</a>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
