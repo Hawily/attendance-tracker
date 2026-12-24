@@ -1,0 +1,85 @@
+<%- include('partials/head', { title: 'Correct Time Entry' }) %>
+<%- include('partials/header') %>
+
+<div class="container page">
+  <div class="page-header">
+    <h1><i class="fa-solid fa-pen"></i> Correct Time Entry</h1>
+    <p class="subtitle">Review and correct shift details for <strong><%= employee.name %></strong>.</p>
+  </div>
+
+  <section class="card">
+    <h2><i class="fa-solid fa-clock"></i> Edit Shift Details</h2>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><i class="fa-solid fa-triangle-exclamation"></i> <%= error %></div>
+    <% } %>
+
+    <form action="/admin/records/<%= shift.id %>/edit" method="POST" class="edit-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="clockIn"><i class="fa-solid fa-sign-in"></i> Clock In</label>
+          <input type="datetime-local" id="clockIn" name="clockIn" value="<%= shift.clockIn ? shift.clockIn.slice(0, 16) : '' %>" />
+          <small class="hint">Local date and time</small>
+        </div>
+
+        <div class="form-group">
+          <label for="clockOut"><i class="fa-solid fa-right-from-bracket"></i> Clock Out</label>
+          <input type="datetime-local" id="clockOut" name="clockOut" value="<%= shift.clockOut ? shift.clockOut.slice(0, 16) : '' %>" />
+          <small class="hint">Local date and time</small>
+        </div>
+
+        <div class="form-group">
+          <label for="breakStart"><i class="fa-solid fa-mug-hot"></i> Break Start</label>
+          <input type="datetime-local" id="breakStart" name="breakStart" value="<%= shift.breakStart ? shift.breakStart.slice(0, 16) : '' %>" />
+          <small class="hint">Local date and time</small>
+        </div>
+
+        <div class="form-group">
+          <label for="breakEnd"><i class="fa-solid fa-right-left"></i> Break End</label>
+          <input type="datetime-local" id="breakEnd" name="breakEnd" value="<%= shift.breakEnd ? shift.breakEnd.slice(0, 16) : '' %>" />
+          <small class="hint">Local date and time</small>
+        </div>
+
+        <div class="form-group form-actions">
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save Changes</button>
+          <a href="/admin/records" class="btn btn-small">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Audit history -->
+  <section class="card">
+    <h2><i class="fa-solid fa-list-ul"></i> Audit History</h2>
+
+    <% if (!shift.audit || shift.audit.length === 0) { %>
+      <p class="empty">No audit records for this shift.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Timestamp</th>
+              <th>By</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% shift.audit.forEach(function(entry) { %>
+              <tr>
+                <td>
+                  <i class="fa-solid fa-<%= entry.action.includes('clock-in') ? 'sign-in' : entry.action.includes('clock-out') ? 'right-from-bracket' : entry.action.includes('break') ? 'mug-hot' : 'user-pen' %>"></i>
+                  <%= entry.action.charAt(0).toUpperCase() + entry.action.slice(1) %>
+                </td>
+                <td><%= formatTimestamp(entry.timestamp) %></td>
+                <td><%= entry.by %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
