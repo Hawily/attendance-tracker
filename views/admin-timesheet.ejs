@@ -1,0 +1,89 @@
+<%- include('partials/head', { title: 'Timesheet Reports' }) %>
+<%- include('partials/header') %>
+
+<div class="container page">
+  <div class="page-header">
+    <h1><i class="fa-solid fa-file-export"></i> Timesheet Reports</h1>
+    <p class="subtitle">Generate and export timesheet reports for all employees.</p>
+  </div>
+
+  <div class="timesheet-filter">
+    <form action="/admin/timesheet" method="GET" class="filter-form">
+      <label for="period"><i class="fa-solid fa-filter"></i> Show</label>
+      <select name="period" id="period" onchange="this.form.submit()">
+        <option value="weekly" <%= period === 'weekly' ? 'selected' : '' %>>Last 7 Days</option>
+        <option value="all" <%= period === 'all' ? 'selected' : '' %>>All History</option>
+      </select>
+
+      <a href="/admin/timesheet?period=<%= period %>&export=csv" class="btn btn-small btn-outline">
+        <i class="fa-solid fa-download"></i> Export CSV
+      </a>
+    </form>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-value"><%= grandTotalHours.toFixed(2) %></div>
+      <div class="summary-label">Grand Total Hours</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value"><%= shifts.length %></div>
+      <div class="summary-label">Shift Entries</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2><i class="fa-solid fa-table"></i> Timesheet Detail</h2>
+
+    <% if (shifts.length === 0) { %>
+      <p class="empty">No timesheet entries found for the selected period.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table style="table-layout: fixed; min-width: 100%;">
+          <colgroup>
+            <col style="width: 15%;"> 
+            <col style="width: 12%;">
+            <col style="width: 10%;">
+            <col style="width: 15%;">
+            <col style="width: 15%;">
+            <col style="width: 10%;">
+            <col style="width: 10%;">
+            <col style="width: 13%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Username</th>
+              <th>Date</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Break (min)</th>
+              <th>Total Hours</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% shifts.forEach(function(s) { %>
+              <tr>
+                <td><strong><%= s.employeeName %></strong></td>
+                <td><%= s.employeeUsername %></td>
+                <td><%= s.date %></td>
+                <td><%= s.clockIn %></td>
+                <td><%= s.clockOut %></td>
+                <td><%= s.breakDuration %></td>
+                <td><%= s.totalHours.toFixed(2) %></td>
+                <td>
+                  <span class="badge <%= s.status === 'completed' ? 'badge-completed' : 'badge-active' %>">
+                    <%= s.status.charAt(0).toUpperCase() + s.status.slice(1) %>
+                  </span>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
