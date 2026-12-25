@@ -1,0 +1,28 @@
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="/" class="brand">
+      <i class="fa-solid fa-clock"></i>
+      <span>Attendance Tracker</span>
+    </a>
+
+    <% if (user) { %>
+      <nav class="main-nav">
+        <% if (user.role === 'admin') { %>
+          <a href="/admin/dashboard"><i class="fa-solid fa-chart-pie"></i> Admin Dashboard</a>
+          <a href="/admin/employees"><i class="fa-solid fa-users"></i> Manage Employees</a>
+          <a href="/admin/records"><i class="fa-solid fa-table"></i> Time Records</a>
+          <a href="/admin/timesheet"><i class="fa-solid fa-file-export"></i> Timesheet Reports</a>
+        <% } else { %>
+          <a href="/dashboard"><i class="fa-solid fa-tachometer-alt"></i> Dashboard</a>
+          <a href="/timesheet"><i class="fa-solid fa-calendar-days"></i> Timesheet</a>
+        <% } %>
+        <a href="/logout"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+      </nav>
+
+      <div class="user-badge">
+        <span class="user-role"><%= user.role === 'admin' ? 'Admin' : 'Employee' %></span>
+        <span class="user-name"><%= user.name %></span>
+      </div>
+    <% } %>
+  </div>
+</header>
